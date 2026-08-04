@@ -1,3 +1,4 @@
 [submodule "Root-My-Pixel-Payloads"]
 	path = Root-My-Pixel-Payloads
-	url = https://github.com/alex193a/Root-My-Pixel-Payloads.git
+	# Fork, until the cheetah targets land upstream (alex193a PR #2).
+	url = https://github.com/Ogyeet10/Root-My-Pixel-Payloads.git

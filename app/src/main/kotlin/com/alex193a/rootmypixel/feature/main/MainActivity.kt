@@ -175,15 +175,22 @@ private fun MainScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             // Status card
+            val statusContainerColor = when (state.phase) {
+                InstallPhase.Failed -> MaterialTheme.colorScheme.errorContainer
+                InstallPhase.Installed -> MaterialTheme.colorScheme.primaryContainer
+                else -> MaterialTheme.colorScheme.surfaceContainerHighest
+            }
+            val statusContentColor = when (state.phase) {
+                InstallPhase.Failed -> MaterialTheme.colorScheme.onErrorContainer
+                InstallPhase.Installed -> MaterialTheme.colorScheme.onPrimaryContainer
+                else -> MaterialTheme.colorScheme.onSurface
+            }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
-                    containerColor = when (state.phase) {
-                        InstallPhase.Failed -> MaterialTheme.colorScheme.errorContainer
-                        InstallPhase.Installed -> MaterialTheme.colorScheme.primaryContainer
-                        else -> MaterialTheme.colorScheme.surfaceContainerHighest
-                    },
+                    containerColor = statusContainerColor,
+                    contentColor = statusContentColor,
                 ),
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
@@ -205,7 +212,7 @@ private fun MainScreen(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             lineHeight = 15.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = statusContentColor,
                         )
                     }
                 }
@@ -253,14 +260,22 @@ private fun MainScreen(
 
 @Composable
 private fun ShizukuStatusCard(available: Boolean) {
+    val containerColor = if (available) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    val contentColor = if (available) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
-            containerColor = if (available)
-                MaterialTheme.colorScheme.primaryContainer
-            else
-                MaterialTheme.colorScheme.surfaceContainerHighest,
+            containerColor = containerColor,
+            contentColor = contentColor,
         ),
     ) {
         Row(
@@ -273,7 +288,7 @@ private fun ShizukuStatusCard(available: Boolean) {
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = if (available)
-                    MaterialTheme.colorScheme.primary
+                    MaterialTheme.colorScheme.onPrimaryContainer
                 else
                     MaterialTheme.colorScheme.error,
             )
@@ -296,6 +311,7 @@ private fun ReSukiSuManagerCard(installed: Boolean, context: android.content.Con
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
         ),
     ) {
         Column(
@@ -319,7 +335,7 @@ private fun ReSukiSuManagerCard(installed: Boolean, context: android.content.Con
             Text(
                 text = "You need the ReSukiSU Manager app to manage root permissions.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onErrorContainer,
             )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
@@ -466,4 +482,3 @@ private fun DeveloperSocialCard(modifier: Modifier = Modifier) {
         }
     }
 }
-

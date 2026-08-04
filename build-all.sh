@@ -42,14 +42,40 @@ else
 fi
 CC="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$HOST_PLATFORM/bin/aarch64-linux-android35-clang"
 
-# ── Pixel 10 family targets ─────────────────────────────────
+# ── Supported targets ───────────────────────────────────────
 TARGETS=(
+  "cheetah-CP41.260701.005"   # Pixel 7 Pro
   "frankel-CP2A.260605.012"   # Pixel 10
   "blazer-CP2A.260605.012"    # Pixel 10 Pro
   "mustang-CP2A.260705.006"   # Pixel 10 Pro XL
   "rango-CP2A.260605.012"     # Pixel 10 Pro Fold
   "stallion-CP2A.260605.012"  # Pixel 10a
 )
+
+# ── Sanity: every shipped profile must be rebuilt from source ───
+PROFILES_JSON="$APP/src/main/assets/profiles.json"
+if [ -f "$PROFILES_JSON" ]; then
+  MISSING=""
+  while IFS= read -r PROFILE_ID; do
+    [ -n "$PROFILE_ID" ] || continue
+    FOUND=""
+    for TARGET in "${TARGETS[@]}"; do
+      if [ "$TARGET" = "$PROFILE_ID" ]; then FOUND=1; break; fi
+    done
+    [ -n "$FOUND" ] || MISSING="$MISSING $PROFILE_ID"
+  done <<< "$(sed -n 's/.*"profileId"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$PROFILES_JSON")"
+  if [ -n "$MISSING" ]; then
+    echo "WARNING: profiles.json ships profiles with no build target:$MISSING"
+    echo "  Their .so is not rebuilt here and cannot be reproduced from the"
+    echo "  pinned submodule. Add to TARGETS (and the submodule), or drop them."
+  fi
+  for PROFILE_ID in $(sed -n 's/.*"profileId"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$PROFILES_JSON"); do
+    if [ ! -f "$ASSETS/$PROFILE_ID.so" ]; then
+      echo "ERROR: profiles.json references missing payload $ASSETS/$PROFILE_ID.so"
+      exit 1
+    fi
+  done
+fi
 
 echo ""
 echo "═══ Step 1/3: Build native helper (libcve43499root.so) ═══"
