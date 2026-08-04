@@ -226,17 +226,17 @@ private fun InstallScreen(
 private fun InstallerStatusCard(
     installState: com.alex193a.rootmypixel.domain.model.InstallUiState,
 ) {
+    val failed = installState.phase == InstallPhase.Failed
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = when (installState.phase) {
-                InstallPhase.Failed ->
-                    MaterialTheme.colorScheme.errorContainer
-                else -> MaterialTheme.colorScheme.primaryContainer
-            },
+            containerColor = if (failed) MaterialTheme.colorScheme.errorContainer
+                else MaterialTheme.colorScheme.primaryContainer,
+            contentColor = if (failed) MaterialTheme.colorScheme.onErrorContainer
+                else MaterialTheme.colorScheme.onPrimaryContainer,
         ),
     ) {
         Column(
@@ -262,7 +262,8 @@ private fun InstallerStatusCard(
                     Text(text = installState.message, style = MaterialTheme.typography.titleLarge)
                     Text(
                         text = phaseDetail(installState.phase),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (failed) MaterialTheme.colorScheme.onErrorContainer
+                            else MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
