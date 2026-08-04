@@ -42,6 +42,8 @@ Root My Pixel lets you *temporarily* gain root access with ReSukiSU in just one 
 | **Pixel 10 Pro XL** | `mustang` | `CP2A.260705.006` | `android15-6.6` | ✅
 | **Pixel 10 Pro Fold** | `rango` | `CP2A.260605.012` | `android15-6.6` | ⏳
 | **Pixel 10a** | `stallion` | `CP2A.260605.012` | `android15-6.6` | ⏳
+| **Pixel 7 Pro** | `cheetah` | `CP41.260701.005` | `android14-6.1` | ⏳
+| **Pixel 7 Pro** | `cheetah` | `CP1A.260405.005` | `android14-6.1` | ⏳
 
 ---
 
