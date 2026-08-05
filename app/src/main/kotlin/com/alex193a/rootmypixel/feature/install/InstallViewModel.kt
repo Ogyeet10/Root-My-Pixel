@@ -368,23 +368,40 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
 
         // 3. Execute late-load via daemon root
         appendLog("[*] Triggering KernelSU late-load (kmi=${payloads.kmi})...")
+        // 2>&1 so ksud's own stderr reaches the log; without it a failing
+        // late-load reports an empty message and is undiagnosable.
         val lateResult = runHelper(helper, "-c",
-            "$ksudDest late-load --kmi ${payloads.kmi}")
+            "$ksudDest late-load --kmi ${payloads.kmi} 2>&1")
+        appendLog("[*] late-load exit=${lateResult.code}")
         if (lateResult.output.isNotBlank()) {
             appendLog(lateResult.output.take(2000))
         }
 
-        // 4. Verify KSU is actually loaded (check multiple paths)
-        var ksuActive = lateResult.code == 0 &&
-            lateResult.output.contains("KernelSU control verified")
+        // 4. Verify KSU is actually loaded.
+        //
+        // ReSukiSU/KernelSU does not expose /dev/kernelsu or /sys/kernel/kernelsu --
+        // the control interface is a prctl() magic call, so those path probes always
+        // fail. Ask ksud itself instead, which is the same check KernelSuDetector
+        // uses. "Kernel Version: N" with N > 0 means the module is live.
+        var ksuActive = false
+        var lastProbe = ""
         for (i in 1..10) {
-            if (ksuActive) break
+            val probe = runHelper(helper, "-c", "$ksudDest debug version 2>&1 || true")
+            lastProbe = probe.output.trim()
+            val kernelVersion = KSU_KERNEL_VERSION.find(lastProbe)
+                ?.groupValues?.get(1)?.toIntOrNull()
+            if (kernelVersion != null && kernelVersion > 0) {
+                appendLog("[+] ReSukiSU verified (attempt $i): ${lastProbe.take(120)}")
+                ksuActive = true
+                break
+            }
+            // Legacy fallback for kernels that do publish a control node.
             val check = runHelper(helper, "-c",
                 "test -e /dev/kernelsu && echo KSU_OK || " +
                 "test -e /sys/kernel/kernelsu && echo KSU_OK || " +
                 "echo KSU_NOT_FOUND")
             if (check.output.contains("KSU_OK")) {
-                appendLog("[+] KernelSU verified (attempt $i): ${check.output.take(60)}")
+                appendLog("[+] ReSukiSU verified via control node (attempt $i)")
                 ksuActive = true
                 break
             }
@@ -394,7 +411,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
             app.getString(
                 R.string.error_ksu_verify,
                 lateResult.code,
-                lateResult.output.take(200)
+                (lastProbe.ifBlank { lateResult.output }).take(200)
             )
         }
         appendLog(app.getString(R.string.log_ksu_control_verified))
@@ -489,6 +506,8 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
     data class CommandResult(val code: Int, val output: String)
 
     companion object {
+        /** `ksud debug version` reports "Kernel Version: N"; N > 0 means KSU is live. */
+        private val KSU_KERNEL_VERSION = Regex("Kernel Version: ([0-9]+)")
         private const val EXPLOIT_STALL_MILLIS = 600_000L
         private const val EXPLOIT_TOTAL_MILLIS = 1_800_000L
         private const val MAX_LOG_CHARS = 5 * 1024 * 1024
