@@ -44,6 +44,7 @@ CC="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$HOST_PLATFORM/bin/aarch64-linux-
 
 # ── Supported targets ───────────────────────────────────────
 TARGETS=(
+  "cheetah-CP1A.260405.005"   # Pixel 7 Pro (CP1A)
   "cheetah-CP41.260701.005"   # Pixel 7 Pro
   "frankel-CP2A.260605.012"   # Pixel 10
   "blazer-CP2A.260605.012"    # Pixel 10 Pro
